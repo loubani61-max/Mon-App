@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>اليوم عبر السنين</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 10px;
+      --shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* HEADER */
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 0.75rem 0 0.75rem;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .date-block {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .date-text {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .search-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 140px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      background: #fff;
+    }
+
+    /* CATEGORIES BAR */
+
+    .categories-bar {
+      margin-top: 0.75rem;
+      padding-bottom: 0.5rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .categories-list {
+      display: inline-flex;
+      gap: 0.5rem;
+      white-space: nowrap;
+      padding-bottom: 0.25rem;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .category-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* MAIN CONTENT */
+
+    .content {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    /* Sidebar (PC) */
+
+    .sidebar {
+      display: none;
+      min-width: 200px;
+    }
+
+    .sidebar-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .sidebar-item {
+      font-size: 0.85rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .sidebar-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* EVENTS AREA */
+
+    .events-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .category-block {
+      background: transparent;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .category-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .category-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* GRID */
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .event-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.7rem;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .event-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .event-year {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .event-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .event-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .event-meta {
+      margin-top: 0.15rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .event-category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.72rem;
+    }
+
+    /* RESPONSIVE BREAKPOINTS */
+
+    @media (min-width: 768px) {
+      .events-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .content {
+        align-items: flex-start;
+      }
+
+      .sidebar {
+        display: block;
+      }
+
+      .events-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="date-block">
+          <span class="date-text">٢٨ فبراير ٢٠٢٦</span>
+          <div class="nav-buttons">
+            <button class="btn">◀ اليوم السابق</button>
+            <button class="btn">اليوم التالي ▶</button>
+          </div>
+        </div>
+        <button class="btn">🔍 فلاتر</button>
+      </div>
+
+      <div class="search-filter">
+        <input class="search-input" type="search" placeholder="ابحث في أحداث هذا اليوم…" />
+      </div>
+
+      <!-- CATEGORIES BAR (MOBILE + PC) -->
+      <nav class="categories-bar">
+        <div class="categories-list">
+          <button class="category-pill active">🏛️ سياسة</button>
+          <button class="category-pill">🧪 علوم</button>
+          <button class="category-pill">🎭 ثقافة</button>
+          <button class="category-pill">⚽ رياضة</button>
+          <button class="category-pill">🌍 تاريخ</button>
+          <button class="category-pill">💼 اقتصاد</button>
+          <button class="category-pill">🌋 طبيعة</button>
+          <button class="category-pill">💡 تكنولوجيا</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+      <!-- SIDEBAR (PC) -->
+      <aside class="sidebar">
+        <div class="sidebar-title">الفئات</div>
+        <ul class="sidebar-list">
+          <li class="sidebar-item active">🏛️ سياسة</li>
+          <li class="sidebar-item">🧪 علوم</li>
+          <li class="sidebar-item">🎭 ثقافة</li>
+          <li class="sidebar-item">⚽ رياضة</li>
+          <li class="sidebar-item">🌍 تاريخ</li>
+          <li class="sidebar-item">💼 اقتصاد</li>
+          <li class="sidebar-item">🌋 طبيعة</li>
+          <li class="sidebar-item">💡 تكنولوجيا</li>
+        </ul>
+      </aside>
+
+      <!-- EVENTS AREA -->
+      <section class="events-area">
+
+        <!-- EXEMPLE BLOC CATÉGORIE : SPORT -->
+        <section class="category-block">
+          <header class="category-header">
+            <div class="category-title">
+              <span>⚽ رياضة</span>
+            </div>
+            <span class="category-count">٤ أحداث</span>
+          </header>
+
+          <div class="events-grid">
+            <!-- Carte 1 -->
+            <article class="event-card">
+              <div class="event-year">١٩٣٠</div>
+              <div class="event-title">أول كأس عالم لكرة القدم</div>
+              <div class="event-desc">إقامة أول بطولة لكأس العالم في الأوروغواي…</div>
+              <div class="event-meta">
+                <span class="event-category-tag">⚽ رياضة</span>
+                <span>🌍 الأوروغواي</span>
+              </div>
+            </article>
+
+            <!-- Carte 2 -->
+            <article class="event-card">
+              <div class="event-year">١٩٨٠</div>
+              <div class="event-title">الألعاب الأولمبية الصيفية</div>
+              <div class="event-desc">انطلاق دورة الألعاب الأولمبية في موسكو…</div>
+              <div class="event-meta">
+                <span class="event-category-tag">⚽ رياضة</span>
+                <span>🇷🇺 موسكو</span>
+              </div>
+            </article>
+
+            <!-- Carte 3 -->
+            <article class="event-card">
+              <div class="event-year">١٩٦٢</div>
+              <div class="event-title">نهائي تاريخي في كرة القدم</div>
+              <div class="event-desc">مباراة نهائية مثيرة شهدت تسجيل عدة أهداف…</div>
+              <div class="event-meta">
+                <span class="event-category-tag">⚽ رياضة</span>
+                <span>🏟️ نهائي</span>
+              </div>
+            </article>
+
+            <!-- Carte 4 -->
+            <article class="event-card">
+              <div class="event-year">١٩٧٠</div>
+              <div class="event-title">تحطيم رقم قياسي عالمي</div>
+              <div class="event-desc">لاعب يحقق رقماً قياسياً جديداً في سباق…</div>
+              <div class="event-meta">
+                <span class="event-category-tag">⚽ رياضة</span>
+                <span>🏅 رقم قياسي</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- EXEMPLE BLOC CATÉGORIE : HISTOIRE -->
+        <section class="category-block">
+          <header class="category-header">
+            <div class="category-title">
+              <span>🌍 تاريخ</span>
+            </div>
+            <span class="category-count">٣ أحداث</span>
+          </header>
+
+          <div class="events-grid">
+            <article class="event-card">
+              <div class="event-year">١٩٤٥</div>
+              <div class="event-title">نهاية الحرب العالمية الثانية</div>
+              <div class="event-desc">توقيع اتفاقيات أنهت واحدة من أكبر الحروب…</div>
+              <div class="event-meta">
+                <span class="event-category-tag">🌍 تاريخ</span>
+                <span>📜 معاهدة</span>
+              </div>
+            </article>
+
+            <!-- Ajoute ici les autres cartes… -->
+          </div>
+        </section>
+
+        <!-- Répète la structure pour chaque catégorie avec ٣–٤ événements -->
+
+      </section>
+    </main>
+  </div>
+</body>
+</html>
